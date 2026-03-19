@@ -1,0 +1,18 @@
+# ECP5 FPGA-Targeted Synthesis for Inference Proof
+read_verilog synth_input.v
+
+# Run ECP5 synthesis flow without ABC to avoid crash
+synth_ecp5 -top xae_microcontroller_isuku_titan_bridge -noabc9 -nolutram
+
+# Isolate the design to avoid library bloat causing JSON export errors
+design -save synth_result
+design -reset
+design -copy-from synth_result xae_microcontroller_isuku_titan_bridge
+# Also copy all children (dependencies)
+design -copy-from synth_result *
+
+write_json titan_bridge.json
+stat
+
+# Display statistics to confirm inference
+stat

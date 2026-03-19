@@ -1,0 +1,22 @@
+# Synthesis Script for Xae_microcontroller_isuku Titan Bridge
+# Transpiled combined Verilog from sv2v
+# Uses -noabc to avoid ABC crash on large SRAM expansion
+read_verilog synth_input.v
+
+# Hierarchy Check
+hierarchy -check -top xae_microcontroller_isuku_titan_bridge
+
+# Run individual synthesis passes instead of `synth` to skip ABC
+proc
+flatten
+opt
+memory
+opt
+techmap
+opt
+
+# Generate Resource Statistics
+stat
+
+# Write generic netlist
+write_verilog -noattr mapped_titan_bridge.v

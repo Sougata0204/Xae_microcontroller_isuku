@@ -1,0 +1,49 @@
+# Manual ECP5 Synthesis targeting JSON export without ABC crash
+read_verilog synth_input.v
+hierarchy -top xae_microcontroller_isuku_titan_bridge
+
+# -- Coarse --
+proc
+flatten
+opt_expr
+opt_clean
+check
+opt -nodffe -nosdff
+fsm
+opt
+wreduce
+peepopt
+opt_clean
+share
+opt
+memory -nomap
+opt_clean
+
+# -- Map BRAM --
+# ECP5 uses DP16KD primitives
+memory_bram -rules +/lattice/brams_16kd.txt
+techmap -map +/lattice/brams_map_16kd.v
+
+# -- Map DSP --
+# Precise multiplier mapping for ECP5 (MULT18X18D)
+mul2dsp -dsp_slice MULT18X18D -nodecode
+techmap -map +/lattice/dsp_map_18x18.v
+
+# -- Map Arithmetic --
+techmap -map +/lattice/arith_map_ccu2c.v
+
+# -- Map FFs & Latches --
+dfflegalize -cell $_DFF_P_ 01 -cell $_DFF_P??_ 01 -cell $_DFFE_PP_ 01 -cell $_DFFE_PP??_ 01 -cell $_SDFF_P??_ 01 -cell $_SDFFE_PP??_ 01 -cell $_DLATCH_?_ x
+techmap -map +/lattice/cells_map_trellis.v
+techmap -map +/lattice/latches_map.v
+
+# -- Final Area Optimization --
+opt_expr
+opt_clean
+
+# -- Export for nextpnr --
+# Skip ABC to avoid crash on Windows
+# Ensure all processes are expanded for JSON backend
+proc
+write_json titan_bridge.json
+stat

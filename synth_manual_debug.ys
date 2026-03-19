@@ -1,0 +1,23 @@
+# Manual ECP5 Synthesis Script - Fixed Paths
+read_verilog synth_input.v
+hierarchy -top xae_microcontroller_isuku_titan_bridge
+
+# Preliminary optimization
+proc
+opt
+wreduce
+memory_dff
+
+# Try to infer BRAM using ECP5 rules
+memory_bram -rules D:\ML_DL_AI\tools\oss-cad-suite\share\yosys\lattice\brams_16kd.txt
+
+# Map memories to logic if not mapped to BRAM
+memory_map
+
+# Try to infer DSP using ECP5 map
+techmap -map D:\ML_DL_AI\tools\oss-cad-suite\share\yosys\lattice\dsp_map_18x18.v
+
+# Run ECP5 specific mapping
+synth_ecp5 -run begin:map_ffs -noabc9
+
+stat
