@@ -1,6 +1,5 @@
 # Xae_microcontroller_isuku
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Xae_microcontroller_isuku is a 32-bit RISC-V CPU core written in SystemVerilog,
 targeting embedded control applications with optional hardware-accelerated
@@ -51,16 +50,13 @@ syn/                                Synthesis scripts and logs
 The RTL can be simulated with Icarus Verilog:
 
 ```bash
-# CNN unit standalone test
 iverilog -g2012 -o xae_cnn_test xae_cnn_unit_tb.sv xae_cnn_unit.sv
 vvp xae_cnn_test
 
-# Unified architecture test
 iverilog -g2012 -o xae_unified_test xae_unified_tb.sv \
     xae_cnn_unit.sv xae_microcontroller_isuku_titan_bridge.sv
 vvp xae_unified_test
 
-# Torture suite
 iverilog -g2012 -o xae_torture_test xae_torture_suite_tb.sv \
     xae_cnn_unit.sv xae_microcontroller_isuku_titan_bridge.sv
 vvp xae_torture_test
